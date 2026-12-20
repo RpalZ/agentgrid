@@ -1,0 +1,41 @@
+---
+name: anchor-program
+description: How to write, build and test AgentGrid's Solana program with Anchor 1.x in this repository - project layout, account and PDA patterns, token transfers through the token interface, LiteSVM tests with clock control, and running everything on the spare laptop. Use whenever writing or changing code under programs/, writing program tests, or debugging a build or test failure.
+---
+
+# Anchor program
+
+## Where things are
+
+- Program: `programs/agentgrid-escrow/src/` in Anchor's modular layout: `lib.rs` (entry points only), `instructions/<name>.rs` (one file per instruction: its `Accounts` struct and handler), `state.rs`, `errors.rs`, `events.rs`, `constants.rs`.
+- Tests: Rust with LiteSVM, next to the program (Anchor 1.x default). One test file per instruction plus `e2e.rs` for the money-table paths.
+- The design these follow: `docs/system-design.md`. Names in code match the names there (instructions, fields, states, errors).
+
+## Build and test (never on the main laptop)
+
+```bash
+scripts/spare test          # sync to the spare laptop and run anchor test
+scripts/spare check         # fmt + clippy -D warnings + build + tests
+scripts/spare run <cmd>     # any command in the repo on the spare laptop
+```
+
+The toolchain (Rust, Solana CLI, Anchor via avm) lives only on the spare laptop. If a command is missing there, stop and tell Raya; do not install things on either laptop without a yes.
+
+## Patterns to use
+
+- **Look up the current API first.** Anchor changed between 0.30 and 1.x. Check the Anchor docs (Context7 `/websites/anchor-lang`) before writing an unfamiliar construct; do not write from memory.
+- **Accounts:** `Account<'info, T>` for program state, `InterfaceAccount<'info, Mint/TokenAccount>` and `Interface<'info, TokenInterface>` for tokens, `Signer` for every party that must sign. No raw `AccountInfo` / `UncheckedAccount` without a `/// CHECK:` comment that says exactly why it is safe.
+- **PDAs:** `seeds = [...]`, `bump` on init; store the bump in the account and use `bump = job.bump` afterwards.
+- **Constraints over handler code:** `has_one`, `constraint = ... @ ErrorCode::X`, `token::mint`, `token::authority`, `associated_token::...`. State checks (`job.state == JobState::Delivered`) as constraints with a named error.
+- **Moving tokens:** `token_interface::transfer_checked` with the mint's decimals. Out of the vault: signer seeds `["job", buyer, job_id_le, &[job.bump]]`. After a deposit into the vault, `reload()` it and require the exact balance (invariant I10).
+- **Closing:** `close = buyer` on the Job; `token_interface::close_account` for the Vault after it is emptied.
+- **Time:** `Clock::get()?.unix_timestamp`; never accept a clock account from the caller.
+- **Arithmetic:** `checked_add` / `checked_sub` with `ErrorCode::Overflow`; no `as` casts that can truncate.
+- **Errors:** one named error per rejection in system-design §5; tests assert the exact error.
+
+## Tests
+
+- Each instruction: one happy-path test and one test per rejection.
+- Deadlines: move the clock with LiteSVM's `set_sysvar::<Clock>()`; test both one second before and one second after each deadline.
+- After every money-moving test, assert the balances of buyer, seller, fee receiver and vault (I1).
+- Helpers (create mint, fund wallets, create job in state X) live in one `tests/common` module so tests read as the design.

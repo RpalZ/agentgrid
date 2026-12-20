@@ -1,0 +1,12 @@
+target/
+node_modules/
+.anchor/
+test-ledger/
+.surfpool/
+*.so
+# keys and secrets: never commit
+*-keypair.json
+id.json
+.env
+.env.*
+!.env.example

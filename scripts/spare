@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Build and test AgentGrid on the spare laptop (ssh host "spare"), where the
+# Rust/Solana/Anchor toolchain lives. Copies the repo over, then runs:
+#   scripts/spare test    anchor test
+#   scripts/spare check   fmt check, clippy -D warnings, build, tests
+#   scripts/spare run ... any command in the repo
+set -euo pipefail
+HOST="${SPARE_HOST:-spare}"
+REMOTE_DIR="${SPARE_DIR:-agentgrid}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+rsync -a --delete \
+  --exclude target/ --exclude node_modules/ --exclude .anchor/ --exclude test-ledger/ \
+  --exclude '*-keypair.json' --exclude .env \
+  "$ROOT/" "$HOST:$REMOTE_DIR/"
+
+# Load the toolchain the Solana installer puts in the user's shell profile.
+ENV='export PATH="$HOME/.cargo/bin:$HOME/.local/share/solana/install/active_release/bin:$HOME/.avm/bin:$PATH"; [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"'
+
+case "${1:-check}" in
+  test)  CMD='anchor test' ;;
+  check) CMD='cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && anchor build && anchor test' ;;
+  run)   shift; CMD="$*" ;;
+  *) echo "usage: scripts/spare [test|check|run <cmd>]" >&2; exit 2 ;;
+esac
+
+# Low priority so jobby renders on the spare laptop keep their speed.
+ssh "$HOST" "$ENV; cd $REMOTE_DIR && nice -n 10 bash -c '$CMD'"
