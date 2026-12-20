@@ -101,9 +101,9 @@ Any tokens in the vault beyond price + deposit (someone sent extra) are owed to 
 
 | Instruction | Signer | From state | Checks (besides I9) | Effect |
 | --- | --- | --- | --- | --- |
-| initialize_config(checker, fee_receiver, mint, min_verdict_window) | upgrade authority | none | Config does not exist; checker ≠ fee_receiver | Creates Config |
-| update_config(admin, checker, fee_receiver, min_verdict_window) | admin | any | checker ≠ fee_receiver | Rotates for new jobs only; mint is fixed |
-| create_job(job_id, price, deposit, spec_hash, tests_hash, deliver_window, verdict_window, expected_checker, expected_fee_receiver) | buyer | none | price > 0; hashes non-zero; expected_* equal Config; buyer ≠ checker, ≠ fee receiver; windows within §6 | Creates Job and Vault, moves price into Vault (I10), copies checker and fee receiver → Open |
+| initialize_config(checker, fee_receiver, min_verdict_window) + mint account | upgrade authority | none | Config does not exist; checker ≠ fee_receiver, neither default; mint has no freeze authority and no Token-2022 extensions (82-byte mint); window within bounds | Creates Config |
+| update_config(new_admin, checker, fee_receiver, min_verdict_window) | admin | any | checker ≠ fee_receiver, neither default; new_admin not default; window within bounds | Rotates for new jobs only; mint is fixed |
+| create_job(CreateJobArgs: job_id, price, deposit, spec_hash, tests_hash, deliver_window, verdict_window, expected_checker, expected_fee_receiver) | buyer | none | price > 0; price + deposit fits in u64; hashes non-zero; expected_* equal Config; buyer ≠ checker, ≠ fee receiver; windows within §6 | Creates Job and Vault, moves price into Vault (I10), copies checker and fee receiver → Open |
 | award(seller) | buyer | Open | seller ≠ buyer, ≠ default, ≠ job.checker, ≠ job.fee_receiver | → Awarded |
 | accept() | seller | Awarded | signer = job.seller | Moves deposit into Vault (I10); deliver_by = now + deliver_window → Accepted |
 | cancel() | buyer | Open, Awarded | | buyer_owed = vault balance → Cancelled |
@@ -111,7 +111,7 @@ Any tokens in the vault beyond price + deposit (someone sent extra) are owed to 
 | post_verdict(passed, log_hash) | job.checker | Delivered | now ≤ verdict_by; log_hash non-zero | Owed amounts per §3 → Passed or Failed |
 | expire_delivery() | anyone | Accepted | now > deliver_by | Owed amounts per §3 → ExpiredNoDelivery |
 | expire_verdict() | anyone | Delivered | now > verdict_by | Owed amounts per §3 → ExpiredNoVerdict |
-| claim() | buyer, seller or fee receiver | terminal | signer's owed amount > 0 | Pays the signer's owed amount to a token account the signer chooses (mint = job.mint); sets it to 0; the claim that empties the vault closes it, rent to the buyer |
+| claim() | buyer, seller or fee receiver | terminal | signer's owed amount > 0; rent account = job.buyer | Pays the signer's owed amount (the buyer's also includes any surplus beyond total owed) to a token account of job.mint the signer chooses; sets it to 0; when nothing is owed and the vault is empty after the claim, closes the vault, rent to the buyer |
 
 Owed amounts are computed in one function (`payout`) from the exit and the vault balance, so §3's table lives in exactly one place in code. Every transition emits an event (JobCreated, JobAwarded, JobAccepted, JobCancelled, JobDelivered, VerdictPosted, JobExpired, Claimed). VerdictPosted carries the job, passed, tests_hash and log_hash; the broker publishes the revealed tests and the log at a place derived from those hashes so anyone can re-run the check.
 
@@ -134,6 +134,9 @@ Owed amounts are computed in one function (`payout`) from the exit and the vault
 - **Not in M1:** the per-checked-job fee (AG9), disputes, bids, several checkers.
 
 ## 8. M1 tests (Rust, LiteSVM)
+
+Built 20 Dec 2026: 69 tests (`programs/agentgrid_escrow/tests/`: config, create_job, lifecycle, claim, e2e; payout unit tests in `src/payout.rs`).
+
 
 LiteSVM runs the program in-process and can set the Clock, which the deadline tests need. Per instruction: the happy path, and each rejection in §5's Checks column. Plus end-to-end paths for every row of §3's table, each asserting I1 and the final balances of all three parties after their claims. Attack tests: a stranger sends tokens to the vault in every state; a party closes or freezes its own token account before an exit; same key in two roles; admin rotates the checker before `create_job` lands. Tests run on the spare laptop through `scripts/spare test`.
 
