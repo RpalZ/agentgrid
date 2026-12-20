@@ -34,7 +34,7 @@ Optional **pre-test phase** before step 1: a neutral consultant agent drafts the
 
 ## 4. Goals and success measures
 
-- **G1 Trustless settlement.** No path exists in which AgentGrid can take or freeze the buyer's or seller's money. Measured by: escrow invariants (system-design §4) covered by tests; external review of the program before the demo.
+- **G1 Trustless settlement.** No path exists in which AgentGrid, a party or an outsider can freeze the money, or AgentGrid can take it beyond what a verdict allows. The verdict itself is trusted to the checker in the contest version, and said so openly (system-design §1). Measured by: escrow invariants (system-design §4) covered by tests; external review of the program before the demo.
 - **G2 It works end to end.** One job runs start to finish with a buyer agent and 3-5 seller agents (M2).
 - **G3 The experiment (AG5).** 100+ coding jobs with planted cheaters, against the self-approval baseline, with and without the deposit, plus the strong/weak imbalance pairings with the pre-test phase on and off (M3). Measures: cheats caught, honest work wrongly rejected, cost per check, money lost on each side, overpayment.
 - **G4 Showable.** Public repository from day one (AG6), readable docs, a live escrow release on the demo screen (M4).
@@ -46,12 +46,12 @@ Optional **pre-test phase** before step 1: a neutral consultant agent drafts the
 - R1.1 A buyer can create a job that locks the full price in an escrow vault, together with the checklist hash, the hidden-tests hash and the deadlines.
 - R1.2 The buyer can award the job to one seller; the seller accepts by locking the deposit.
 - R1.3 The seller can record the hash of its delivery before the delivery deadline.
-- R1.4 Only the configured checker can post a verdict, and only on a delivered job, with the revealed tests' hash (must match the committed one) and the log hash.
-- R1.5 Pass releases price and deposit to the seller. Fail refunds the price to the buyer and sends the deposit to the check-fee account, never to the buyer.
+- R1.4 Only the job's checker can post a verdict, only on a delivered job and before the verdict deadline, with the log hash. The tests' hash fixed at creation lets anyone re-run the check off-chain.
+- R1.5 Pass owes price and deposit to the seller. Fail owes the price to the buyer and the deposit to the check-fee receiver, never to the buyer. Each party withdraws its own share (claim), so no party can block another's payout.
 - R1.6 Every waiting state has a timeout that anyone can trigger, so no money is ever stuck.
 - R1.7 The buyer can cancel before a seller accepts and get the full price back.
-- R1.8 Closing a finished job returns its rent to the buyer.
-- R1.9 Works with SPL Token and Token-2022 mints; Devnet uses a test mint standing in for USDC.
+- R1.8 A finished job stays on-chain as the record of the checked job; the emptied vault's rent returns to the buyer.
+- R1.9 One payment mint, fixed in the program's config (a Devnet test mint standing in for USDC); SPL Token or Token-2022.
 - R1.10 Every instruction has tests for the happy path and for each failure it must reject.
 
 ### M2 one full job (by 23 Feb 2027)
@@ -82,6 +82,8 @@ Mainnet and real money; AgentGrid holding funds; KYC (slide only: tiered "verifi
 - **Solo builder, about 5 hours a week** next to school; no building 4-26 Jan and 5-8 Apr (exams).
 
 ## 8. Open questions
+
+- The checker earns from fails: the checker and the fee receiver are both AgentGrid, so a failed check moves the seller's deposit to AgentGrid. Keep and disclose, burn it, or refund it minus the check's cost? See system-design §7.
 
 - Where does a forfeited deposit go when the seller never delivers (no check was run)? Current design: the check-fee account, same as a failed check. See system-design §7.
 - Who pays for the pre-test agent, and is it opt-in for every buyer or required below a track record?

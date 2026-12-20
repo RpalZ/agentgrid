@@ -23,13 +23,18 @@ Read `docs/system-design.md` §4 (invariants) first. Go through every item below
 6. **Arbitrary CPI:** the token program is `Interface<TokenInterface>` and must own the mint; no CPI to a program id taken from the caller.
 7. **Arithmetic:** checked operations; no truncating casts; deadlines cannot overflow with MAX_WINDOW.
 8. **Re-initialisation:** `init`, never `init_if_needed`, for Config, Job and Vault.
-9. **Closing:** closed accounts are emptied and their data zeroed by Anchor's `close`; the vault is empty before `close_account`; a closed Job cannot be revived and used again in the same transaction.
-10. **State checks:** every handler checks the state it starts from; terminal states have no exits except `close_job`.
+9. **Closing:** the Job is never closed; the vault is closed only by the claim that empties it, and only when every owed amount is 0.
+10. **State checks:** every handler checks the state it starts from; terminal states have no exits; only `claim` acts on them.
 11. **Clock:** time comes from `Clock::get()`; windows are long enough (≥ 60 s) that validator clock drift does not matter.
-12. **Token-2022 extensions:** transfer fee and transfer hook are caught by the exact-balance check (I10); permanent delegate and freeze authority on the mint can still drain or freeze a vault. Devnet test mint has neither; record this as an accepted risk until a mint allowlist exists.
+12. **Token-2022 extensions:** a mint with a permanent delegate, freeze authority or transfer hook can drain, freeze or block the vault, and I10 does not catch these. Jobs may only use Config.mint; check `job.mint == config.mint` and that the Devnet test mint has none of these extensions.
 13. **Config front-running:** `initialize_config` checks the upgrade authority through ProgramData.
 14. **Remaining accounts:** not used; if they appear, each one is validated.
 15. **Errors and events:** every rejection returns its named error; every state change emits its event with the job key.
+16. **Donation griefing:** anyone can send tokens to any token account. No check may require an exact *total* balance, and no close may fail because of surplus (measure increases; sweep surplus to the buyer).
+17. **Push payouts:** a recipient can close, freeze or (legacy SPL Token) reassign its own token account. An exit must never depend on paying a party directly; use owed amounts and `claim`.
+18. **Role collisions:** one key in two roles (buyer = checker is self-approval; buyer = fee receiver breaks I4; seller = fee receiver makes a fail free). Check I11 wherever a role is set.
+19. **Config changes in flight:** a value the user relies on (checker, fee receiver) is confirmed by the user's own argument, so an admin change between signing and landing makes the transaction fail instead of binding the user to new terms.
+20. **Account reuse:** a PDA that can be closed and re-created with the same seeds mixes up history; either never close it or add a nonce to the seeds.
 
 ## Full pass (before Devnet deploy and before the demo)
 

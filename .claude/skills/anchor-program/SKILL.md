@@ -27,8 +27,9 @@ The toolchain (Rust, Solana CLI, Anchor via avm) lives only on the spare laptop.
 - **Accounts:** `Account<'info, T>` for program state, `InterfaceAccount<'info, Mint/TokenAccount>` and `Interface<'info, TokenInterface>` for tokens, `Signer` for every party that must sign. No raw `AccountInfo` / `UncheckedAccount` without a `/// CHECK:` comment that says exactly why it is safe.
 - **PDAs:** `seeds = [...]`, `bump` on init; store the bump in the account and use `bump = job.bump` afterwards.
 - **Constraints over handler code:** `has_one`, `constraint = ... @ ErrorCode::X`, `token::mint`, `token::authority`, `associated_token::...`. State checks (`job.state == JobState::Delivered`) as constraints with a named error.
-- **Moving tokens:** `token_interface::transfer_checked` with the mint's decimals. Out of the vault: signer seeds `["job", buyer, job_id_le, &[job.bump]]`. After a deposit into the vault, `reload()` it and require the exact balance (invariant I10).
-- **Closing:** `close = buyer` on the Job; `token_interface::close_account` for the Vault after it is emptied.
+- **Moving tokens:** `token_interface::transfer_checked` with the mint's decimals. Out of the vault only in `claim`: signer seeds `["job", buyer, job_id_le, &[job.bump]]`. Into the vault: read the balance, transfer, `reload()`, require the balance rose by exactly the amount (I10).
+- **Settlement is pull:** exits only set `buyer_owed` / `seller_owed` / `fee_owed` through the one `payout` function; `claim` moves tokens.
+- **Closing:** the Job is never closed. The last `claim` closes the Vault with `token_interface::close_account`, rent to the buyer.
 - **Time:** `Clock::get()?.unix_timestamp`; never accept a clock account from the caller.
 - **Arithmetic:** `checked_add` / `checked_sub` with `ErrorCode::Overflow`; no `as` casts that can truncate.
 - **Errors:** one named error per rejection in system-design §5; tests assert the exact error.
