@@ -46,4 +46,6 @@ pub enum EscrowError {
     NothingToClaim,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("A claim cannot be paid into the job's own vault")]
+    DestinationIsVault,
 }

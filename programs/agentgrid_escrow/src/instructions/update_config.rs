@@ -1,8 +1,8 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::*, error::EscrowError, instructions::initialize_config::validate_config,
-    state::Config,
+    constants::*, error::EscrowError, events::ConfigUpdated,
+    instructions::initialize_config::validate_config, state::Config,
 };
 
 #[derive(Accounts)]
@@ -33,5 +33,12 @@ pub fn handle_update_config(
     config.checker = checker;
     config.fee_receiver = fee_receiver;
     config.min_verdict_window = min_verdict_window;
+    emit!(ConfigUpdated {
+        admin: new_admin,
+        checker,
+        fee_receiver,
+        mint: config.mint,
+        min_verdict_window,
+    });
     Ok(())
 }

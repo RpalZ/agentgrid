@@ -140,6 +140,8 @@ pub fn handle_create_job(ctx: Context<CreateJob>, args: CreateJobArgs) -> Result
         spec_hash: args.spec_hash,
         tests_hash: args.tests_hash,
         checker: config.checker,
+        fee_receiver: config.fee_receiver,
+        mint: config.mint,
     });
     Ok(())
 }

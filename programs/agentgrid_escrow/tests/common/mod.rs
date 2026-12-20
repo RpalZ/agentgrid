@@ -98,6 +98,20 @@ pub fn assert_err(res: TxResult, expected: EscrowError) {
     }
 }
 
+/// Asserts a failure with an Anchor framework error code (e.g. 2006 ConstraintSeeds).
+pub fn assert_anchor_err(res: TxResult, code: u32) {
+    match res {
+        Ok(()) => panic!("expected Anchor error {code}, but the transaction succeeded"),
+        Err(e) => {
+            let got = format!("{:?}", e.err);
+            assert!(
+                got.contains(&format!("Custom({code})")),
+                "expected {code}, got {got}"
+            );
+        }
+    }
+}
+
 /// Asserts that a transaction failed, for failures raised outside this program
 /// (account already in use, token program errors).
 pub fn assert_fails(res: TxResult) {

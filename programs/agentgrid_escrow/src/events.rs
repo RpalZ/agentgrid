@@ -1,6 +1,15 @@
 use anchor_lang::prelude::*;
 
 #[event]
+pub struct ConfigUpdated {
+    pub admin: Pubkey,
+    pub checker: Pubkey,
+    pub fee_receiver: Pubkey,
+    pub mint: Pubkey,
+    pub min_verdict_window: i64,
+}
+
+#[event]
 pub struct JobCreated {
     pub job: Pubkey,
     pub buyer: Pubkey,
@@ -10,6 +19,8 @@ pub struct JobCreated {
     pub spec_hash: [u8; 32],
     pub tests_hash: [u8; 32],
     pub checker: Pubkey,
+    pub fee_receiver: Pubkey,
+    pub mint: Pubkey,
 }
 
 #[event]

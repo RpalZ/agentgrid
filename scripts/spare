@@ -11,7 +11,7 @@ REMOTE_DIR="${SPARE_DIR:-agentgrid}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 rsync -a --delete \
-  --exclude target/ --exclude node_modules/ --exclude .anchor/ --exclude test-ledger/ \
+  --exclude target/ --exclude node_modules/ --exclude .anchor/ --exclude test-ledger/ --exclude .state/ \
   --exclude '*-keypair.json' --exclude .env \
   "$ROOT/" "$HOST:$REMOTE_DIR/"
 

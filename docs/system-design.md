@@ -10,6 +10,8 @@ Terms: **price** is the buyer's payment, **deposit** the seller's stake, **check
 
 **Trust assumption (stated, not hidden).** The program cannot see whether the tests really passed. The verdict is trusted to the checker. What the program guarantees is narrower: the checker can only choose between the two payouts in §3, only for a delivered job, only before the deadline, and the tests' hash was fixed before bidding so anyone can re-run the check off-chain from the published tests and log. Spreading this trust (several checkers, re-runs by anyone) is roadmap, not M1.
 
+**Second trusted party: the upgrade authority.** The program is upgradeable (initialize_config requires it), and whoever holds the upgrade key can deploy new code that empties every vault. On Devnet that is Raya's deployer key. Before any mainnet use, the upgrade authority moves to a multisig or the program is made immutable (security pass, 20 Dec 2026).
+
 ## 2. Accounts
 
 ### Config, PDA `["config"]`
@@ -85,7 +87,7 @@ Any tokens in the vault beyond price + deposit (someone sent extra) are owed to 
 
 ## 4. Invariants (every test suite and review checks these)
 
-- **I1 Vault accounting.** Before a terminal state the vault holds at least what is locked (price; price + deposit from Accepted). At the terminal transition buyer_owed + seller_owed + fee_owed equals the vault balance, surplus included. After the last claim the vault is closed.
+- **I1 Vault accounting.** Before a terminal state the vault holds at least what is locked (price; price + deposit from Accepted). At the terminal transition buyer_owed + seller_owed + fee_owed equals the vault balance, surplus included. The vault is closed by the claim that empties it; a party that never claims keeps only its own share (and the vault's rent) waiting.
 - **I2 Only three destinations.** Funds leave the vault only through `claim`, only to the buyer, seller or fee receiver of this job, each up to its owed amount. Never to the checker, the admin or a caller.
 - **I3 Fixed exits.** Each state has only the exits in §3. Terminal states never change again; only claims follow.
 - **I4 The deposit never reaches the buyer**, so a buyer gains nothing by writing tests nobody can pass.
@@ -121,7 +123,7 @@ Owed amounts are computed in one function (`payout`) from the exit and the vault
 | --- | --- | --- |
 | MIN_WINDOW | 60 s | Shortest deliver window; a Devnet round trip |
 | MAX_WINDOW | 30 days | Money never locked for long |
-| MAX_DELIVER_WINDOW_NO_DEPOSIT | 24 h | With deposit 0 a seller risks nothing, so it may hold the buyer's price only briefly |
+| MAX_DELIVER_WINDOW_NO_DEPOSIT | 24 h | With deposit 0 a seller risks nothing, so it may hold the buyer's price only briefly. A default guard for the buyer, not a security property: the buyer chooses the window, and a 1-unit deposit lifts the cap |
 | min_verdict_window | Config, default 1 h | The sandbox needs time; a buyer cannot set a window so short that every job times out into a refund |
 | Hash | SHA-256, 32 bytes | Re-computable by anyone with standard tools |
 
@@ -135,7 +137,7 @@ Owed amounts are computed in one function (`payout`) from the exit and the vault
 
 ## 8. M1 tests (Rust, LiteSVM)
 
-Built 20 Dec 2026: 69 tests (`programs/agentgrid_escrow/tests/`: config, create_job, lifecycle, claim, e2e; payout unit tests in `src/payout.rs`).
+Built 20 Dec 2026: 73 tests (`programs/agentgrid_escrow/tests/`: config, create_job, lifecycle, claim, e2e, accounts; payout unit tests in `src/payout.rs`). Security pass (S1.10, independent reviewer): verdict pass; fixes applied: claim destination may not be the vault (Anchor 1.x also rejects it as a duplicate writable account, error 2040), ConfigUpdated event, fee receiver and mint in JobCreated, tests for vault substitution and the wrong token program, upgrade authority named as a trusted party in §1.
 
 
 LiteSVM runs the program in-process and can set the Clock, which the deadline tests need. Per instruction: the happy path, and each rejection in §5's Checks column. Plus end-to-end paths for every row of §3's table, each asserting I1 and the final balances of all three parties after their claims. Attack tests: a stranger sends tokens to the vault in every state; a party closes or freezes its own token account before an exit; same key in two roles; admin rotates the checker before `create_job` lands. Tests run on the spare laptop through `scripts/spare test`.

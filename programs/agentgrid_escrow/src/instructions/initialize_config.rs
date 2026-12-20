@@ -1,7 +1,10 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::Mint;
 
-use crate::{constants::*, error::EscrowError, program::AgentgridEscrow, state::Config};
+use crate::{
+    constants::*, error::EscrowError, events::ConfigUpdated, program::AgentgridEscrow,
+    state::Config,
+};
 
 #[derive(Accounts)]
 pub struct InitializeConfig<'info> {
@@ -45,6 +48,13 @@ pub fn handle_initialize_config(
     config.mint = ctx.accounts.mint.key();
     config.min_verdict_window = min_verdict_window;
     config.bump = ctx.bumps.config;
+    emit!(ConfigUpdated {
+        admin: config.admin,
+        checker,
+        fee_receiver,
+        mint: config.mint,
+        min_verdict_window,
+    });
     Ok(())
 }
 

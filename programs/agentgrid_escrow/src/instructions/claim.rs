@@ -25,7 +25,12 @@ pub struct Claim<'info> {
     #[account(mut, seeds = [VAULT_SEED, job.key().as_ref()], bump = job.vault_bump)]
     pub vault: Box<InterfaceAccount<'info, TokenAccount>>,
     /// Any token account of the payment mint; the claimer chooses where its own share goes.
-    #[account(mut, token::mint = mint, token::token_program = token_program)]
+    #[account(
+        mut,
+        token::mint = mint,
+        token::token_program = token_program,
+        constraint = destination.key() != vault.key() @ EscrowError::DestinationIsVault,
+    )]
     pub destination: Box<InterfaceAccount<'info, TokenAccount>>,
     /// CHECK: only receives the vault's rent when the vault closes; address pinned to the job's buyer.
     #[account(mut, address = job.buyer @ EscrowError::NotBuyer)]

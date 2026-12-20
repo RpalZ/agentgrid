@@ -13,3 +13,6 @@ id.json
 **/*.rs.bk
 .yarn
 .DS_Store
+scripts/devnet/.state/
+scripts/devnet/node_modules/
+app/

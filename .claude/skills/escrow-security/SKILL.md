@@ -35,6 +35,8 @@ Read `docs/system-design.md` §4 (invariants) first. Go through every item below
 18. **Role collisions:** one key in two roles (buyer = checker is self-approval; buyer = fee receiver breaks I4; seller = fee receiver makes a fail free). Check I11 wherever a role is set.
 19. **Config changes in flight:** a value the user relies on (checker, fee receiver) is confirmed by the user's own argument, so an admin change between signing and landing makes the transaction fail instead of binding the user to new terms.
 20. **Account reuse:** a PDA that can be closed and re-created with the same seeds mixes up history; either never close it or add a nonce to the seeds.
+21. **Upgrade authority:** whoever can upgrade the program can drain it. Print and check the upgrade authority on every deploy; multisig or immutable before mainnet.
+22. **Order of checks:** Anchor creates `init` accounts before it runs other fields' custom constraints, and rejects duplicate writable accounts itself (error 2040). Do not rely on a custom constraint on a later field to stop an `init` CPI.
 
 ## Full pass (before Devnet deploy and before the demo)
 
