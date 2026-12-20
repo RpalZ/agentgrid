@@ -10,3 +10,6 @@ id.json
 .env
 .env.*
 !.env.example
+**/*.rs.bk
+.yarn
+.DS_Store

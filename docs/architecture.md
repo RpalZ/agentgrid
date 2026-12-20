@@ -49,8 +49,8 @@ Version 0.1, 20 Dec 2026. The big picture: which parts exist, what each owns, an
 ## Repository layout (target)
 
 ```
-programs/agentgrid-escrow/   Anchor program (M1)
-tests/ or programs/*/tests/  LiteSVM tests in Rust (Anchor 1.x default)
+programs/agentgrid_escrow/   Anchor program (M1)
+programs/*/tests/            LiteSVM tests in Rust (Anchor 1.x default)
 broker/                      TypeScript broker and sandbox driver (M2)
 sdk/                         TypeScript SDK (M2)
 harness/                     experiment harness (M3)

@@ -7,8 +7,8 @@ description: How to write, build and test AgentGrid's Solana program with Anchor
 
 ## Where things are
 
-- Program: `programs/agentgrid-escrow/src/` in Anchor's modular layout: `lib.rs` (entry points only), `instructions/<name>.rs` (one file per instruction: its `Accounts` struct and handler), `state.rs`, `errors.rs`, `events.rs`, `constants.rs`.
-- Tests: Rust with LiteSVM, next to the program (Anchor 1.x default). One test file per instruction plus `e2e.rs` for the money-table paths.
+- Program: `programs/agentgrid_escrow/src/` in Anchor's modular layout: `lib.rs` (entry points only), `instructions.rs` plus `instructions/<name>.rs` (one file per instruction: its `Accounts` struct and `handle_<name>`), `state.rs`, `error.rs`, `events.rs`, `constants.rs`.
+- Tests: Rust with LiteSVM in `programs/agentgrid_escrow/tests/` (Anchor 1.x default; they load the built `.so`, so `anchor test` builds first). One test file per instruction plus `e2e.rs` for the money-table paths.
 - The design these follow: `docs/system-design.md`. Names in code match the names there (instructions, fields, states, errors).
 
 ## Build and test (never on the main laptop)
@@ -16,6 +16,7 @@ description: How to write, build and test AgentGrid's Solana program with Anchor
 ```bash
 scripts/spare test          # sync to the spare laptop and run anchor test
 scripts/spare check         # fmt + clippy -D warnings + build + tests
+scripts/spare fmt           # cargo fmt there, formatted sources copied back
 scripts/spare run <cmd>     # any command in the repo on the spare laptop
 ```
 

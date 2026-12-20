@@ -2,7 +2,8 @@
 # Build and test AgentGrid on the spare laptop (ssh host "spare"), where the
 # Rust/Solana/Anchor toolchain lives. Copies the repo over, then runs:
 #   scripts/spare test    anchor test
-#   scripts/spare check   fmt check, clippy -D warnings, build, tests
+#   scripts/spare check   fmt check, build, clippy -D warnings, tests
+#   scripts/spare fmt     cargo fmt there, then copy the formatted sources back
 #   scripts/spare run ... any command in the repo
 set -euo pipefail
 HOST="${SPARE_HOST:-spare}"
@@ -19,10 +20,15 @@ ENV='export PATH="$HOME/.cargo/bin:$HOME/.local/share/solana/install/active_rele
 
 case "${1:-check}" in
   test)  CMD='anchor test' ;;
-  check) CMD='cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && anchor build && anchor test' ;;
+  check) CMD='cargo fmt --all -- --check && anchor build && cargo clippy --all-targets -- -D warnings && anchor test' ;;
+  fmt)   CMD='cargo fmt --all' ;;
   run)   shift; CMD="$*" ;;
-  *) echo "usage: scripts/spare [test|check|run <cmd>]" >&2; exit 2 ;;
+  *) echo "usage: scripts/spare [test|check|fmt|run <cmd>]" >&2; exit 2 ;;
 esac
 
 # Low priority so jobby renders on the spare laptop keep their speed.
 ssh "$HOST" "$ENV; cd $REMOTE_DIR && nice -n 10 bash -c '$CMD'"
+
+if [ "${1:-}" = fmt ]; then
+  rsync -a --include "*/" --include "*.rs" --exclude "*" --exclude target/ "$HOST:$REMOTE_DIR/programs/" "$ROOT/programs/"
+fi

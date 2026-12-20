@@ -6,7 +6,7 @@ The backlog the build loop works from ([`loop.md`](loop.md)). Status: `todo`, `d
 
 | Id | Slice | Design | Needs | Status |
 | --- | --- | --- | --- | --- |
-| S1.0 | Toolchain on the spare laptop; `anchor init` scaffold (LiteSVM tests); `scripts/spare check` green on the empty program | architecture "Where things run" | Raya runs the installer | blocked |
+| S1.0 | Toolchain on the spare laptop; `anchor init` scaffold (LiteSVM tests); `scripts/spare check` green on the empty program | architecture "Where things run" | Raya runs the installer | done |
 | S1.1 | Config: `initialize_config` (upgrade authority only; mint, min verdict window), `update_config` (admin only, admin rotation) | §2 Config, §5 | S1.0 | todo |
 | S1.2 | `create_job`: Job + Vault PDAs, price locked, balance-increase check (I10), Config mint, `expected_*`, distinct roles (I11), window bounds, non-zero hashes | §2 Job, §5, §6 | S1.1 | todo |
 | S1.3 | `award` (distinct roles) and `cancel` (Open/Awarded); the `payout` function and owed amounts | §3, §5 | S1.2 | todo |
