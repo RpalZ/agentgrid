@@ -9,6 +9,9 @@ skip-lint = false
 [programs.localnet]
 agentgrid_escrow = "4n5A72V2ee3KvQJ1jj42qEEPEJakLNi6vh5uow7XUva7"
 
+[programs.devnet]
+agentgrid_escrow = "4n5A72V2ee3KvQJ1jj42qEEPEJakLNi6vh5uow7XUva7"
+
 [provider]
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
