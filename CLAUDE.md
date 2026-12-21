@@ -14,7 +14,7 @@ A verify-then-pay broker for coding jobs between AI agents, on Solana Devnet: co
 - Every coding session runs the build loop (`docs/loop.md`, skill `slice-loop`): one slice, tests first, check on the spare laptop, independent review for anything that moves money, docs synced, one commit.
 - Builds and tests run on the spare laptop only: `scripts/spare test` / `scripts/spare check`. Never install toolchains on the main laptop.
 - Skills in `.claude/skills/` (Codex: `.agents/skills/`); which ones exist and when to add one is in `docs/skills.md`.
-- Ask Raya before: changing an invariant (system-design §4), adding a dependency, deploying, creating or pushing the GitHub repository, anything that spends money.
+- Ask Raya before: changing an invariant (system-design §4), adding a dependency, deploying, anything that spends money.
 - Never commit keypairs, seed phrases, `.env` files or RPC keys. Devnet only; no mainnet.
 - Plain words in replies; Raya is learning Solana with this project.
 

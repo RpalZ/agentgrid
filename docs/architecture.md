@@ -62,5 +62,5 @@ scripts/spare                build and test on the spare laptop
 ## Where things run
 
 - **Code and docs:** this repository, edited on the main laptop.
-- **Builds and tests:** the spare laptop (`rpalq2`, reached as `ssh spare`), which has the Rust, Solana and Anchor toolchain (Raya, 20 Dec 2026). `scripts/spare` copies the repo there and runs the command.
+- **Builds and tests:** the spare laptop (reached as `ssh spare`), which has the Rust, Solana and Anchor toolchain (Raya, 20 Dec 2026). `scripts/spare` copies the repo there and runs the command.
 - **Chain:** LiteSVM in tests (in-process, can move the clock); Solana Devnet for deploys. No mainnet.

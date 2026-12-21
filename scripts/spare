@@ -26,7 +26,7 @@ case "${1:-check}" in
   *) echo "usage: scripts/spare [test|check|fmt|run <cmd>]" >&2; exit 2 ;;
 esac
 
-# Low priority so jobby renders on the spare laptop keep their speed.
+# Low priority so other work on the spare laptop keeps its speed.
 ssh "$HOST" "$ENV; cd $REMOTE_DIR && nice -n 10 bash -c '$CMD'"
 
 if [ "${1:-}" = fmt ]; then
