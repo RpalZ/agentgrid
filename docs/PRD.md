@@ -83,8 +83,5 @@ Mainnet and real money; AgentGrid holding funds; KYC (slide only: tiered "verifi
 
 ## 8. Open questions
 
-- The checker earns from fails: the checker and the fee receiver are both AgentGrid, so a failed check moves the seller's deposit to AgentGrid. Keep and disclose, burn it, or refund it minus the check's cost? See system-design §7.
-
-- Where does a forfeited deposit go when the seller never delivers (no check was run)? Current design: the check-fee account, same as a failed check. See system-design §7.
 - Who pays for the pre-test agent, and is it opt-in for every buyer or required below a track record?
 - The project needs a new name before registration (5 Feb 2027); "AgentGrid" is close to taken.
