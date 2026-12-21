@@ -2,6 +2,8 @@
 
 One line per technical decision, newest first: date, decision, why, who. Product decisions live in Automata's brain note `agentgrid-tue-contest`; this file is for the code.
 
+- 2026-12-21: The Devnet binary is built with `cargo build-sbf --arch v3` and platform-tools v1.58 and deployed with Solana CLI 4.5.1 (both on the spare laptop; the active CLI stays 3.1.10 so `anchor build` and the LiteSVM tests are unchanged). Why: Devnet refused the v0 build ("sbpf_version ... not enabled"); since SIMD-0500 it only deploys SBPF v3, and Anchor 1.1 builds v0. Later: move to Anchor 1.2 (builds v3) and run the tests on the v3 binary. Claude.
+
 - 2026-12-20: Devnet scripts in `scripts/devnet/` use `@anchor-lang/core` 1.1.2 (same version as the program), `@solana/web3.js` 1.98 and `@solana/spl-token` 0.4, plain ES modules run with Node 24. Throwaway Devnet role keys and the test mint live in `scripts/devnet/.state/` on the spare laptop (ignored by git). Deployer key: `~/.config/solana/agentgrid-devnet.json` on the spare laptop. Claude.
 - 2026-12-20: Program dependencies: `anchor-spl =1.1.2` (token, token_2022, associated_token features; part of the token-interface decision). Test-only: `solana-account`, `solana-clock`, `solana-program-option`, `solana-program-pack` (v3, the versions Anchor and LiteSVM already use) to write mint and token accounts straight into LiteSVM. Large accounts are boxed in every `Accounts` struct (create_job overflowed the 4 KB stack without it). Claude.
 - 2026-12-20: S1.1-S1.9 built in one session under Raya's goal "complete m1", with one combined independent review at S1.10 instead of one per slice. Why: the design had just had its own independent review, and the attack tests from it are in the suite. Claude.

@@ -41,3 +41,10 @@ The toolchain (Rust, Solana CLI, Anchor via avm) lives only on the spare laptop.
 - Deadlines: move the clock with LiteSVM's `set_sysvar::<Clock>()`; test both one second before and one second after each deadline.
 - After every money-moving test, assert the balances of buyer, seller, fee receiver and vault (I1).
 - Helpers (create mint, fund wallets, create job in state X) live in one `tests/common` module so tests read as the design.
+
+## Deploy (Devnet)
+
+- One command from the main laptop: `scripts/spare run 'bash scripts/devnet/deploy.sh'`. It builds, deploys, checks the upgrade authority and runs the pass and fail jobs. Record new runs in `docs/devnet.md`.
+- Devnet only deploys **SBPF v3**. `anchor build` (Anchor 1.1) makes v0, which Devnet refuses with "sbpf_version ... not enabled". The script builds v3 with `cargo build-sbf --tools-version v1.58 --arch v3` and deploys with the Solana CLI 4.5.1 release; the active CLI on the spare laptop stays 3.1.10 for `anchor build` and the tests. Don't switch the active CLI to 4.x: it ships without `cargo-build-sbf`.
+- The deployer needs about 3 SOL for a fresh deploy (rent of the 353 KB program), about 1 SOL more while the upload buffer exists. Devnet SOL comes from faucet.solana.com, which Raya does by hand. If a deploy fails mid-way, get the buffer's SOL back with `solana program close --buffers` (from the deployer key).
+- Never deploy to mainnet; ask Raya before any deploy (slice-loop's stop rule).

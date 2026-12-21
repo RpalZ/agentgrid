@@ -17,4 +17,4 @@ The backlog the build loop works from ([`loop.md`](loop.md)). Status: `todo`, `d
 | S1.8 | `claim` (pull settlement, surplus to buyer, last claim closes the vault) and events for every transition | §3, §5, I1, I2, I5 | S1.7 | done |
 | S1.9 | End-to-end tests for every row of §3's table with claims, asserting I1 and all three balances; the attack tests in §8; Token-2022 mint variant | §4, §8 | S1.8 | done |
 | S1.10 | Full `escrow-security` pass over the whole program; fix findings | loop.md Gates | S1.9 | done |
-| S1.11 | Devnet deploy, test mint, a scripted job run end to end on Devnet (`scripts/devnet/run-job.mjs`, passes on a local validator); program id in README | architecture | S1.10, Raya's goal "complete m1" (20 Dec) | doing |
+| S1.11 | Devnet deploy, test mint, a scripted job run end to end on Devnet (`scripts/devnet/run-job.mjs`); program id in README | architecture | S1.10, Raya's goal "complete m1" (20 Dec) | done 21 Dec: deployed as SBPF v3, pass and fail jobs run on Devnet, see `docs/devnet.md` |
