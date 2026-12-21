@@ -20,3 +20,7 @@ Requires Rust, the Solana CLI and Anchor 1.x. In this project they run on a sepa
 ```bash
 scripts/spare check
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
